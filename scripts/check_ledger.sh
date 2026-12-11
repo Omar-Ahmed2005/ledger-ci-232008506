@@ -84,38 +84,48 @@ check_csv() {
         fi
 
         line_number=0
+        csv_errors=0
 
-        while IFS=, read -r tx_id category status amount extra; do
+        while IFS=, read -r tx_id category status amount extra || [[ -n "$tx_id$category$status$amount$extra" ]]; do
             ((line_number++))
+            amount="${amount%$'\r'}"
 
             if [[ -z "$tx_id" || -z "$category" || -n "$extra" ]]; then
                 fail "$file line $line_number has invalid columns"
+                ((csv_errors++))
                 continue
             fi
 
             if [[ ! "$status" =~ ^(APPROVED|DECLINED|FLAGGED)$ ]]; then
                 fail "$file line $line_number has invalid status"
+                ((csv_errors++))
             fi
 
             if [[ ! "$amount" =~ ^[0-9]+$ ]] || (( 10#$amount <= 0 )); then
                 fail "$file line $line_number has invalid amount"
+                ((csv_errors++))
             fi
         done < "$file"
 
-        pass "$file checked"
+        if (( csv_errors == 0 )); then
+            pass "$file checked"
+        else
+            echo "CSV errors found in $file"
+        fi
     done
 }
 
 check_functional() {
     echo "=== 5. Functional Test ==="
 
-    if diff -u <(./scripts/generate_ledger.sh tests/sample_batches) tests/expected_output.txt; then
+    if diff -u \
+        <(./scripts/generate_ledger.sh tests/sample_batches | sed 's/\r$//') \
+        <(sed 's/\r$//' tests/expected_output.txt); then
         pass "Generated report matches expected output"
     else
         fail "Generated report does not match expected output"
     fi
 }
-
 check_structure
 check_scripts
 check_secrets

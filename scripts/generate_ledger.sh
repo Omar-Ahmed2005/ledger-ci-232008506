@@ -29,6 +29,7 @@ declare -A category_issues
 
 for filepath in "${csv_files[@]}"; do
     while IFS=, read -r tx_id category status amount; do
+        amount="${amount%$'\r'}"
         [[ -z "$tx_id" ]] && continue
 
         ((total_transactions++))
