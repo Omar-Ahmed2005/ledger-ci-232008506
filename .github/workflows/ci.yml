@@ -1,3 +1,4 @@
+
 name: Ledger CI
 
 on:
@@ -9,9 +10,22 @@ on:
 jobs:
   ledger-ci-gate:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Register CI gate
-        run: echo "CI gate registered!"
+      - name: Run validation checks
+        run: ./scripts/check_ledger.sh
+
+      - name: Generate payment ledger report
+        run: |
+          ./scripts/generate_ledger.sh batches > REPORT.md
+          cat REPORT.md
+          cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: payment-ledger-report
+          path: REPORT.md
