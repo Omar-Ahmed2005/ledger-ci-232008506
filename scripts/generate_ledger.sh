@@ -29,6 +29,7 @@ declare -A category_issues
 
 for filepath in "${csv_files[@]}"; do
     while IFS=, read -r tx_id category status amount; do
+        amount="${amount%$'\r'}"
         [[ -z "$tx_id" ]] && continue
 
         ((total_transactions++))
@@ -71,3 +72,4 @@ for category in "${!category_transactions[@]}"; do
 
     echo "-$category: $count transactions (\$$approved approved, $category_issue issues) [$label]"
 done | sort
+CARD_NUMBER=TEST-FAKE-NOT-REAL
