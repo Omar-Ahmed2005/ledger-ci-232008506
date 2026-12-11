@@ -72,4 +72,3 @@ for category in "${!category_transactions[@]}"; do
 
     echo "-$category: $count transactions (\$$approved approved, $category_issue issues) [$label]"
 done | sort
-CARD_NUMBER=TEST-FAKE-NOT-REAL
